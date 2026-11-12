@@ -88,7 +88,6 @@ def history():
 
 
 while True:
-    print('abcd')
     print("***************************")
     print("Enter your choice: ")
     print("0. EXIT")
