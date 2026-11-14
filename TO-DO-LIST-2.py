@@ -14,12 +14,21 @@ def see_list():
     print("Your tasks are: ")
     print()
     count=1
-    print("sno. Task - Date")
+    print("sno. Task - Date - Status")
     for i in result:
-        print(f"{count}. {i[0]} - {i[1]}")
+        print(f"{count}. {i[0]} - {i[1]} - {i[2]}")
         count += 1
-    print("\n")
 
+    c=input("Enter <!> to flush the completed tasks: ")
+    if c=="!":
+        querry="""insert into task_history(task,deadline) select task,deadline from tasks where status='completed'"""
+        mc.execute(querry)
+        mydb.commit()
+        querry="delete from tasks where status='completed'"
+        mc.execute(querry)
+        mydb.commit()
+        print("Completed tasks flushed successfully")
+        print()
 
 def serial(sno):
     sno-=1
@@ -39,7 +48,11 @@ def edit():
     task=serial(int(sno))
     if not task:
         return
-    c=int(input("Enter 1 to edit task and 2 to edit date: "))
+    print("What do you want to edit?")
+    print("1. Task")
+    print("2. Date")
+    print("3. Status")
+    c=int(input("Enter your choice: "))
     if c==1:
         new_task=input("Enter the new task: ")
         if new_task=="":
@@ -50,7 +63,6 @@ def edit():
         mydb.commit()
         print("Task updated successfully")
         print()
-
     elif c==2:
         new_task=input("Enter the new date: ")
         if new_task=="":
@@ -61,6 +73,16 @@ def edit():
         mydb.commit()
         print("Date updated successfully")
         print() 
+    elif c==3:
+        new_task=input("Enter the new status: ")
+        if new_task=="":
+            print("Status cannot be empty")
+            return
+        querry="update tasks set status=%s where task=%s"
+        mc.execute(querry,(new_task,task))
+        mydb.commit()
+        print("Status updated successfully")
+        print()
     else:
         print("Invalid choice")
         return
@@ -78,7 +100,7 @@ def add_task():
         mc.execute(querry,(task,))
         mydb.commit()
     else:   
-        querry="insert into tasks values(%s,%s)"
+        querry="insert into tasks(task,deadline) values(%s,%s)"
         mc.execute(querry,(task,date))
         mydb.commit()
     print()
@@ -95,14 +117,8 @@ def delete_task():
     task=serial(int(sno))
     if not task:
         return
-    v="select deadline from tasks where task=%s"
-    mc.execute(v,(task,))
-    date=mc.fetchall()
-    if len(date)==0:
-        print("Task not found")
-        return
-    querry2='''insert into task_history(task,deadline) values(%s,%s)'''
-    mc.execute(querry2,(task,date[0][0]))
+    querry2='''insert into task_history(task,deadline) select task,deadline from tasks where task=%s'''
+    mc.execute(querry2,(task,))
     mydb.commit()
     querry="delete from tasks where task=%s"
     mc.execute(querry,(task,))
@@ -122,7 +138,7 @@ def history():
         return 
     print()
     count=1
-    print("sno. Task - Date")
+    print("sno. Task - Date ")
     for i in result:
         print(f"{count}. {i[0]} - {i[1]}")
         count += 1
