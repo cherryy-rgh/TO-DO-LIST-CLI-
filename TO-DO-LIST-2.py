@@ -11,15 +11,14 @@ def see_list():
         print("No tasks found")
         print()
         return 
-    print("Your tasks are: ")
-    print()
+    print("**Your tasks are: ")
     count=1
     print("sno. Task - Date - Status")
     for i in result:
         print(f"{count}. {i[0]} - {i[1]} - {i[2]}")
         count += 1
-
-    c=input("Enter <!> to flush the completed tasks: ")
+    print()
+    c=input("**Enter <!> to flush the completed tasks: ")
     if c=="!":
         querry="""insert into task_history(task,deadline) select task,deadline from tasks where status='completed'"""
         mc.execute(querry)
@@ -117,10 +116,10 @@ def delete_task():
     task=serial(int(sno))
     if not task:
         return
-    querry2='''insert into task_history(task,deadline) select task,deadline from tasks where task=%s'''
+    querry2='''insert into task_history(task,deadline) select task,deadline from tasks where task=%s limit 1;'''
     mc.execute(querry2,(task,))
     mydb.commit()
-    querry="delete from tasks where task=%s"
+    querry="delete from tasks where task=%s;"
     mc.execute(querry,(task,))
     mydb.commit()
     print("Task deleted successfully") 
@@ -144,13 +143,30 @@ def history():
         count += 1
     print("\n")
 
-    print("TO CLEAR HISTORY")
-    c=input("ENTER <!>: ")
+    print("TO CLEAR HISTORY ENTER <!>: ")
+    print("TO UNDO DELETE ENTER <u>: ")
+    c=input("Enter your choice: ")
     if c=="!":
         querry="truncate table task_history;"
         mc.execute(querry)
         mydb.commit()
-
+    elif c=="u":
+        x=input("Enter the sno you want to undo: ")
+        if x=="":
+            print("Sno cannot be empty")
+            return
+        sno=int(x)-1
+        querry="""select task from task_history limit 1 offset %s"""
+        mc.execute(querry,(sno,))
+        result=mc.fetchall()
+        if len(result)==0:
+            print("Task not found")
+            return
+        task= result[0][0]
+        querry='''insert into tasks(task,deadline) select task,deadline from task_history where task=%s limit 1;'''
+        mc.execute(querry,(task,))
+        mydb.commit()
+        print("Task undone successfully")
 
 while True:
     print("***************************")
