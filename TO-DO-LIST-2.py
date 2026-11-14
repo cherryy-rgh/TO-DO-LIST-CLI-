@@ -21,6 +21,52 @@ def see_list():
     print("\n")
 
 
+def serial(sno):
+    sno-=1
+    querry="""select task from tasks limit 1 offset %s"""
+    mc.execute(querry,(sno,))
+    result=mc.fetchall()
+    if len(result)==0:
+        print("Task not found")
+        return
+    return result[0][0]
+
+def edit():
+    sno=input("Enter the sno you want to edit: ")
+    if sno=="":
+        print("Sno cannot be empty")
+        return
+    task=serial(int(sno))
+    if not task:
+        return
+    c=int(input("Enter 1 to edit task and 2 to edit date: "))
+    if c==1:
+        new_task=input("Enter the new task: ")
+        if new_task=="":
+            print("Task cannot be empty")
+            return
+        querry="update tasks set task=%s where task=%s"
+        mc.execute(querry,(new_task,task))
+        mydb.commit()
+        print("Task updated successfully")
+        print()
+
+    elif c==2:
+        new_task=input("Enter the new date: ")
+        if new_task=="":
+            print("Date cannot be empty")
+            return
+        querry="update tasks set deadline=%s where task=%s"
+        mc.execute(querry,(new_task,task))
+        mydb.commit()
+        print("Date updated successfully")
+        print() 
+    else:
+        print("Invalid choice")
+        return
+    see_list()
+    
+
 def add_task():
     task=input("Enter your task: ")
     if task=="":
@@ -42,9 +88,12 @@ def add_task():
 
 
 def delete_task():
-    task=input("Enter the task you want to delete: ")
-    if task=="":
-        print("Task cannot be empty")
+    sno=input("Enter the sno you want to delete: ")
+    if sno=="":
+        print("Sno cannot be empty")
+        return
+    task=serial(int(sno))
+    if not task:
         return
     v="select deadline from tasks where task=%s"
     mc.execute(v,(task,))
@@ -95,6 +144,7 @@ while True:
     print("2. Add a task")
     print("3. Del a task")
     print("4. See task history")
+    print("5. Edit a task")
     choice=input("")
     if choice=="1":
         see_list()
@@ -106,5 +156,7 @@ while True:
         delete_task()
     elif choice=="4":
         history()
+    elif choice=="5":
+        edit()
     else:
         print("Invalid choice")
