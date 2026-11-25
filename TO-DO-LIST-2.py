@@ -1,7 +1,7 @@
 import mysql.connector
 
-mydb=mysql.connector.connect(user="root",host="localhost",password="9966",database="cherry")
-mc=mydb.cursor()
+mydb = mysql.connector.connect(user="root", host="localhost", password="9966", database="cherry")
+mc = mydb.cursor()
 
 def see_list():
     querry="select * from tasks"
@@ -18,16 +18,23 @@ def see_list():
         print(f"{count}. {i[0]} - {i[1]} - {i[2]}")
         count += 1
     print()
-    c=input("**Enter <!> to flush the completed tasks: ")
-    if c=="!":
-        querry="""insert into task_history(task,deadline) select task,deadline from tasks where status='completed'"""
-        mc.execute(querry)
-        mydb.commit()
-        querry="delete from tasks where status='completed'"
-        mc.execute(querry)
-        mydb.commit()
-        print("Completed tasks flushed successfully")
-        print()
+    query="select count(status) from tasks where status='completed' "
+    mc.execute(query)
+    c=mc.fetchall()
+    if c[0][0]>0:
+        c = input("**Enter <!> to flush the completed tasks: ")
+        if c == "!":
+            querry = """insert into task_history(task, deadline) \
+                        select task, deadline \
+                        from tasks \
+                        where status = 'completed'"""
+            mc.execute(querry)
+            mydb.commit()
+            querry = "delete from tasks where status='completed'"
+            mc.execute(querry)
+            mydb.commit()
+            print("Completed tasks flushed successfully")
+            print()
 
 def serial(sno):
     sno-=1
@@ -36,7 +43,7 @@ def serial(sno):
     result=mc.fetchall()
     if len(result)==0:
         print("Task not found")
-        return
+        return ''
     return result[0][0]
 
 def edit():
@@ -86,7 +93,6 @@ def edit():
         print("Invalid choice")
         return
     see_list()
-    
 
 def add_task():
     task=input("Enter your task: ")
@@ -107,7 +113,6 @@ def add_task():
     print()
     see_list()
 
-
 def delete_task():
     sno=input("Enter the sno you want to delete: ")
     if sno=="":
@@ -125,7 +130,6 @@ def delete_task():
     print("Task deleted successfully") 
     print('\n')
     see_list()
-
 
 def history():
     querry="select * from task_history;"
