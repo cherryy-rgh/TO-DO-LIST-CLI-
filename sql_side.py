@@ -91,3 +91,18 @@ def Edit_task_id(T_id: int, col: str, val):
         conn.commit()
         return True
 
+def add_task_with_deadline(a_task, a_deadline):
+    conn = connect()
+    sql = """insert into tasks ( task, deadline) 
+              values (%s, %s); """
+    with conn.cursor() as cur:
+        cur.execute(sql, (a_task, a_deadline))
+        conn.commit()
+
+def add_task_without_deadline(a_task):
+    conn = connect()
+    sql = """insert into tasks ( task) 
+              values (%s, %s); """
+    with conn.cursor() as cur:
+        cur.execute(sql, (a_task,))
+        conn.commit()

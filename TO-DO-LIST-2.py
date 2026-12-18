@@ -1,6 +1,5 @@
 import mysql.connector
 import sql_side
-from tabulate import tabulate
 
 mydb = mysql.connector.connect(user="root", host="localhost", password="9966", database="cherry")
 mc = mydb.cursor()
@@ -74,22 +73,18 @@ def edit():
     see_list()
 
 def add_task():
-    task=input("Enter your task: ")
+    task=input("TASK : ")
     if task=="":
-        print("Task cannot be empty")
+        print("TASK EMPTY!...")
         return
-    date=input("Enter the date of task: ")
+    date=input("DEADLINE : ")
     if date=="":
-        querry="insert into tasks(task) values(%s)"
-        mc.execute(querry,(task,))
-        mydb.commit()
+        sql_side.add_task_without_deadline(task)
     else:   
-        querry="insert into tasks(task,deadline) values(%s,%s)"
-        mc.execute(querry,(task,date))
-        mydb.commit()
+        sql_side.add_task_with_deadline(task, date)
+
     print()
-    print("Task added successfully")
-    print()
+    print("TASK APPENDED!...")
     see_list()
 
 def delete_task():
