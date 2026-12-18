@@ -1,0 +1,18 @@
+CREATE DATABASE IF NOT EXISTS task_cli
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE task_cli;
+
+CREATE TABLE IF NOT EXISTS tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    task VARCHAR(100) NOT NULL,
+    deadline DATE DEFAULT NULL,
+    status VARCHAR(10) DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS task_history (
+    id INT PRIMARY KEY,
+    task VARCHAR(100) NOT NULL,
+    deadline DATE DEFAULT NULL
+);

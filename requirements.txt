@@ -1,0 +1,5 @@
+pip
+dotenv
+mysql-connector-python
+python-dotenv
+tabulate
