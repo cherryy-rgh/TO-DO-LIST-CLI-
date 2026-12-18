@@ -85,9 +85,9 @@ def Serial_number(T_id):
 
 def Edit_task_id(T_id: int, col: str, val):
     conn = connect()
-    sql = """update tasks set %s = %s where id = %s;"""
+    sql = f"""update tasks set {col} = %s where id = %s;"""
     with conn.cursor() as cur:
-        cur.execute(sql, (col, val, T_id))
+        cur.execute(sql, (val, T_id))
         conn.commit()
         return True
 

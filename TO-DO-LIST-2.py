@@ -36,11 +36,8 @@ def edit():
     if sno=="":
         print("ID CAN'T BE EMPTY!...")
         return
-    task=serial(int(sno))
-    print(task)
     res=sql_side.Serial_number(sno)
-    print(res)
-    if not task:
+    if not res:
         return
     print("EDIT OPTIONS")
     print("1. TASK")
@@ -48,33 +45,27 @@ def edit():
     print("3. STATUS")
     c=int(input("CHOICE : "))
     if c==1:
-        new_task=input("NEW TASK: ")
-        if new_task=="":
+        change=input("NEW TASK: ")
+        if change=="":
             print("TASK EMPTY!...")
             return
-        querry="update tasks set task=%s where task=%s"
-        mc.execute(querry,(new_task,task))
-        mydb.commit()
+        sql_side.Edit_task_id(res, "task", change)
         print("TASK UPDATED!")
         print()
     elif c==2:
-        new_task=input("NEW DATE: ")
-        if new_task=="":
+        change=input("NEW DATE: ")
+        if change=="":
             print("DATE EMPTY!...")
             return
-        querry="update tasks set deadline=%s where task=%s"
-        mc.execute(querry,(new_task,task))
-        mydb.commit()
+        sql_side.Edit_task_id(res, "deadline", change)
         print("DATE UPDATED!...")
         print() 
     elif c==3:
-        new_task=input("Enter the new status: ")
-        if new_task=="":
+        change=input("Enter the new status: ")
+        if change=="":
             print("Status cannot be empty")
             return
-        querry="update tasks set status=%s where task=%s"
-        mc.execute(querry,(new_task,task))
-        mydb.commit()
+        sql_side.Edit_task_id(res, "status", change)
         print("Status updated successfully")
         print()
     else:
@@ -162,13 +153,13 @@ def history():
 
 while True:
     print("***************************")
-    print("Enter your choice: ")
-    print("0. EXIT")
-    print("1. See your tasks")
-    print("2. Add a task")
-    print("3. Del a task")
-    print("4. See task history")
-    print("5. Edit a task")
+    print("CHOICE: ")
+    print("0. EXIT...")
+    print("1. CHECK THE LIST")
+    print("2. ADD TASK")
+    print("3. DELETE TASK")
+    print("4. TASK HISTORY")
+    print("5. EDIT TASK")
     choice=input("")
     if choice=="1":
         see_list()
@@ -183,4 +174,4 @@ while True:
     elif choice=="5":
         edit()
     else:
-        print("Invalid choice")
+        print("CHOICE INVALID....")
