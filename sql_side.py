@@ -40,9 +40,19 @@ def ensure_table():
         conn.commit()
 ensure_table()
 
-def Check_list():
+def Check_task_list():
     conn = connect()
     sql="""select row_number() over() as t_id, task, deadline, status from tasks;"""
+    with conn.cursor() as cursor:
+        cursor.execute(sql)
+        res=cursor.fetchall()
+        headers=[x[0] for x in cursor.description]
+        result=tabulate(res, headers=headers, tablefmt="psql")
+        return result if result else None
+
+def Check_task_history():
+    conn = connect()
+    sql="""select row_number() over() as t_id, task, deadline from task_history;"""
     with conn.cursor() as cursor:
         cursor.execute(sql)
         res=cursor.fetchall()
@@ -71,10 +81,10 @@ def Transfer_completed():
         conn.commit()
     return True
 
-def Serial_number(T_id):
+def Serial_number(T_id,table):
     conn = connect()
-    sql = """with res as (select row_number() over() as row_id, id,  task, deadline 
-                    from tasks) 
+    sql = f"""with res as (select row_number() over() as row_id, id,  task, deadline 
+                    from {table}) 
              select id 
              from res 
              where row_id = %s"""
@@ -102,7 +112,7 @@ def add_task_with_deadline(a_task, a_deadline):
 def add_task_without_deadline(a_task):
     conn = connect()
     sql = """insert into tasks ( task) 
-              values (%s, %s); """
+              values (%s); """
     with conn.cursor() as cur:
         cur.execute(sql, (a_task,))
         conn.commit()
@@ -112,6 +122,24 @@ def Delete_task_id(T_id):
     sql = f"""delete from tasks where id = {T_id};"""
     sql2= f"""insert into task_history (id, task, deadline) 
             select id, task, deadline from tasks where id = {T_id};"""
+    with conn.cursor() as cur:
+        cur.execute(sql2)
+        conn.commit()
+        cur.execute(sql)
+        conn.commit()
+
+def Truncate_task_history():
+    conn = connect()
+    sql="""truncate table task_history;"""
+    with conn.cursor() as cursor:
+        cursor.execute(sql)
+        conn.commit()
+
+def Task_undo(T_id):
+    conn = connect()
+    sql=f"""delete from task_history where id = {T_id};"""
+    sql2=f"""insert into tasks ( id, task, deadline) 
+             select id, task, deadline from task_history where id = {T_id};"""
     with conn.cursor() as cur:
         cur.execute(sql2)
         conn.commit()

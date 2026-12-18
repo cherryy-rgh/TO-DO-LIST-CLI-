@@ -1,13 +1,8 @@
-import mysql.connector
 import sql_side
-
-mydb = mysql.connector.connect(user="root", host="localhost", password="9966", database="cherry")
-mc = mydb.cursor()
-
 sql_side.ensure_table()
 
 def see_list():
-    res=sql_side.Check_list()
+    res=sql_side.Check_task_list()
     print(res)
 
     c=sql_side.Count_completed()
@@ -20,30 +15,20 @@ def see_list():
                 print("FLUSHED!... ")
             print()
 
-def serial(sno):
-    sno-=1
-    querry="""select task from tasks limit 1 offset %s"""
-    mc.execute(querry,(sno,))
-    result=mc.fetchall()
-    if len(result)==0:
-        print("Task not found")
-        return ''
-    return result[0][0]
-
 def edit():
     sno=input("ID TO EDIT : ")
     if sno=="":
         print("ID CAN'T BE EMPTY!...")
         return
-    res=sql_side.Serial_number(sno)
+    res=sql_side.Serial_number(sno,'tasks')
     if not res:
         return
     print("EDIT OPTIONS")
     print("1. TASK")
     print("2. DATE")
     print("3. STATUS")
-    c=int(input("CHOICE : "))
-    if c==1:
+    c=input("CHOICE : ")
+    if c=='1':
         change=input("NEW TASK: ")
         if change=="":
             print("TASK EMPTY!...")
@@ -51,7 +36,7 @@ def edit():
         sql_side.Edit_task_id(res, "task", change)
         print("TASK UPDATED!")
         print()
-    elif c==2:
+    elif c=='2':
         change=input("NEW DATE: ")
         if change=="":
             print("DATE EMPTY!...")
@@ -59,16 +44,16 @@ def edit():
         sql_side.Edit_task_id(res, "deadline", change)
         print("DATE UPDATED!...")
         print() 
-    elif c==3:
-        change=input("Enter the new status: ")
+    elif c=='3':
+        change=input("NEW STATUS: ")
         if change=="":
-            print("Status cannot be empty")
+            print("STATUS EMPTY!...")
             return
         sql_side.Edit_task_id(res, "status", change)
-        print("Status updated successfully")
+        print("STATUS UPDATED!...")
         print()
     else:
-        print("Invalid choice")
+        print("CHOICE INVALID!...")
         return
     see_list()
 
@@ -92,7 +77,7 @@ def delete_task():
     if sno=="":
         print("ID EMPTY!...")
         return
-    t_id=sql_side.Serial_number(sno)
+    t_id=sql_side.Serial_number(sno,'tasks')
     if not t_id:
         return
     sql_side.Delete_task_id(t_id)
@@ -101,47 +86,29 @@ def delete_task():
     see_list()
 
 def history():
-    querry="select * from task_history;"
-    mc.execute(querry)
-    result=mc.fetchall()
-    print("****TASK HISTORY****")
-    if len(result)==0:
-        print("No task history found")
-        return 
+    res=sql_side.Check_task_history()
+    print(res)
     print()
-    count=1
-    print("sno. Task - Date ")
-    for i in result:
-        print(f"{count}. {i[0]} - {i[1]}")
-        count += 1
-    print("\n")
 
-    print("TO CLEAR HISTORY ENTER <!>: ")
-    print("TO UNDO DELETE ENTER <u>: ")
-    c=input("Enter your choice: ")
-    if c=="!":
-        querry="truncate table task_history;"
-        mc.execute(querry)
-        mydb.commit()
-    elif c=="u":
-        x=input("Enter the sno you want to undo: ")
+    print("c -> CLEAR TASK HISTORY ")
+    print("u -> UNDO TASK ")
+    c=input("CHOICE c/u/[n]: ")
+
+    if c in ('c','C'):
+        sql_side.Truncate_task_history()
+        print("HISTORY TRUNCATED!...")
+
+    elif c=="u" or c=='U':
+        x=input("UNDO TASK ID: ")
         if x=="":
-            print("Sno cannot be empty")
+            print("ID EMPTY!...")
             return
-        sno=int(x)-1
-        querry="""select task from task_history limit 1 offset %s"""
-        mc.execute(querry,(sno,))
-        result=mc.fetchall()
-        if len(result)==0:
-            print("Task not found")
-            return
-        task= result[0][0]
-        querry='''insert into tasks(task,deadline) select task,deadline from task_history where task=%s limit 1;'''
-        mc.execute(querry,(task,))
-        mydb.commit()
-        print("Task undone successfully")
+        sno=sql_side.Serial_number(x,'task_history')
+        sql_side.Task_undo(sno)
+        print("TASK UNDONE!...")
 
 while True:
+    print()
     print("***************************")
     print("CHOICE: ")
     print("0. EXIT...")
