@@ -88,20 +88,15 @@ def add_task():
     see_list()
 
 def delete_task():
-    sno=input("Enter the sno you want to delete: ")
+    sno=input("TASK ID TO DELETE: ")
     if sno=="":
-        print("Sno cannot be empty")
+        print("ID EMPTY!...")
         return
-    task=serial(int(sno))
-    if not task:
+    t_id=sql_side.Serial_number(sno)
+    if not t_id:
         return
-    querry2='''insert into task_history(task,deadline) select task,deadline from tasks where task=%s limit 1;'''
-    mc.execute(querry2,(task,))
-    mydb.commit()
-    querry="delete from tasks where task=%s;"
-    mc.execute(querry,(task,))
-    mydb.commit()
-    print("Task deleted successfully") 
+    sql_side.Delete_task_id(t_id)
+    print("TASK POP!...")
     print('\n')
     see_list()
 

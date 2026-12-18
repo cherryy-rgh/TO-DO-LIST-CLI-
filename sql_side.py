@@ -28,7 +28,7 @@ def ensure_table():
             status varchar(10) default 'pending'
             );"""
     sql2="""create table if not exists task_history (
-            id INT AUTO_INCREMENT PRIMARY KEY,
+            id INT PRIMARY KEY,
             task varchar(100) not null ,
             deadline date default null
             );"""
@@ -62,8 +62,8 @@ def Count_completed():
 def Transfer_completed():
     conn = connect()
     sql="""insert into task_history (id, task, deadline) 
-            select id, task, deadline from tasks where status!='pending';"""
-    sql2="""delete from tasks where status!='pending';"""
+            select id, task, deadline from tasks where status='completed';"""
+    sql2="""delete from tasks where status='completed';"""
     with conn.cursor() as cursor:
         cursor.execute(sql)
         conn.commit()
@@ -105,4 +105,15 @@ def add_task_without_deadline(a_task):
               values (%s, %s); """
     with conn.cursor() as cur:
         cur.execute(sql, (a_task,))
+        conn.commit()
+
+def Delete_task_id(T_id):
+    conn = connect()
+    sql = f"""delete from tasks where id = {T_id};"""
+    sql2= f"""insert into task_history (id, task, deadline) 
+            select id, task, deadline from tasks where id = {T_id};"""
+    with conn.cursor() as cur:
+        cur.execute(sql2)
+        conn.commit()
+        cur.execute(sql)
         conn.commit()
