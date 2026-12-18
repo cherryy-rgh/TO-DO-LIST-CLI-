@@ -1,39 +1,24 @@
 import mysql.connector
+import sql_side
+from tabulate import tabulate
 
 mydb = mysql.connector.connect(user="root", host="localhost", password="9966", database="cherry")
 mc = mydb.cursor()
 
+sql_side.ensure_table()
+
 def see_list():
-    querry="select * from tasks"
-    mc.execute(querry)
-    result=mc.fetchall()
-    if len(result)==0:
-        print("No tasks found")
-        print()
-        return 
-    print("**Your tasks are: ")
-    count=1
-    print("sno. Task - Date - Status")
-    for i in result:
-        print(f"{count}. {i[0]} - {i[1]} - {i[2]}")
-        count += 1
-    print()
-    query="select count(status) from tasks where status='completed' "
-    mc.execute(query)
-    c=mc.fetchall()
-    if c[0][0]>0:
-        c = input("**Enter <!> to flush the completed tasks: ")
-        if c == "!":
-            querry = """insert into task_history(task, deadline) \
-                        select task, deadline \
-                        from tasks \
-                        where status = 'completed'"""
-            mc.execute(querry)
-            mydb.commit()
-            querry = "delete from tasks where status='completed'"
-            mc.execute(querry)
-            mydb.commit()
-            print("Completed tasks flushed successfully")
+    res=sql_side.Check_list()
+    print(res)
+
+    c=sql_side.Count_completed()
+    if c>0:
+        print(f"YOU HAVE COMPLETED {c} tasks")
+        c = input("WANNA A FLUSH y/[n]: ")
+        if c in ('y','Y'):
+            transfer=sql_side.Transfer_completed()
+            if transfer:
+                print("FLUSHED!... ")
             print()
 
 def serial(sno):
@@ -47,37 +32,40 @@ def serial(sno):
     return result[0][0]
 
 def edit():
-    sno=input("Enter the sno you want to edit: ")
+    sno=input("ID TO EDIT : ")
     if sno=="":
-        print("Sno cannot be empty")
+        print("ID CAN'T BE EMPTY!...")
         return
     task=serial(int(sno))
+    print(task)
+    res=sql_side.Serial_number(sno)
+    print(res)
     if not task:
         return
-    print("What do you want to edit?")
-    print("1. Task")
-    print("2. Date")
-    print("3. Status")
-    c=int(input("Enter your choice: "))
+    print("EDIT OPTIONS")
+    print("1. TASK")
+    print("2. DATE")
+    print("3. STATUS")
+    c=int(input("CHOICE : "))
     if c==1:
-        new_task=input("Enter the new task: ")
+        new_task=input("NEW TASK: ")
         if new_task=="":
-            print("Task cannot be empty")
+            print("TASK EMPTY!...")
             return
         querry="update tasks set task=%s where task=%s"
         mc.execute(querry,(new_task,task))
         mydb.commit()
-        print("Task updated successfully")
+        print("TASK UPDATED!")
         print()
     elif c==2:
-        new_task=input("Enter the new date: ")
+        new_task=input("NEW DATE: ")
         if new_task=="":
-            print("Date cannot be empty")
+            print("DATE EMPTY!...")
             return
         querry="update tasks set deadline=%s where task=%s"
         mc.execute(querry,(new_task,task))
         mydb.commit()
-        print("Date updated successfully")
+        print("DATE UPDATED!...")
         print() 
     elif c==3:
         new_task=input("Enter the new status: ")
