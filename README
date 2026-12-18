@@ -1,0 +1,22 @@
+# Cherry CLI — Python & MySQL To-Do Manager
+
+A modular command-line to-do application built with Python and MySQL, split into an interactive CLI loop (`TO-DO-LIST-2.py`) and a database layer (`sql_side.py`) backed by `mysql-connector-python`, `python-dotenv`, and `tabulate`.
+
+## Why This Project Exists
+
+Most beginner CLI scripts dump SQL strings, credentials, and menu logic into a single file. This repo separates:
+- **Terminal UX** (`TO-DO-LIST-2.py`): menus, input prompts, flush confirmations, and history actions.
+- **Persistence** (`sql_side.py`): connection setup, table checks, parameterized edits/inserts, and `psql`-formatted table output.
+- **Schema & Config** (`schema.sql`, `.env.example`): reproducible MySQL setup without committing secrets.
+
+## Project Structure
+
+<repo-name>/
+├── TO-DO-LIST-2.py     # Main interactive CLI loop (or rename to todo_cli.py)
+├── sql_side.py         # MySQL connection, bootstrap, and query helpers
+├── schema.sql          # Idempotent database and table definitions
+├── requirements.txt    # Python dependencies
+├── .env.example        # Environment variable template
+├── .gitignore          # Excludes .env, caches, and virtual environments
+├── LICENSE             # MIT License
+└── README.md
